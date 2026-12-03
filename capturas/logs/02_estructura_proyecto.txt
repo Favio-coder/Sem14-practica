@@ -1,0 +1,130 @@
+# Estructura final del proyecto
+# Ejecutado: 2026-12-03 10:53:41 en /home/favio-coder/universidad/sem14
+
+$ python3 scripts/capturas/arbol.py
+sem14/
+├── auth-service/
+│   ├── config/
+│   │   ├── __init__.py
+│   │   ├── settings.py
+│   │   ├── urls.py
+│   │   └── wsgi.py
+│   ├── core/
+│   │   ├── __init__.py
+│   │   ├── logging.py
+│   │   ├── middleware.py
+│   │   └── views.py
+│   ├── cuentas/
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── __init__.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── tokens.py
+│   │   └── views.py
+│   ├── .dockerignore
+│   ├── Dockerfile
+│   ├── gunicorn.conf.py
+│   ├── manage.py
+│   └── requirements.txt
+├── capturas/  (15 archivos *.png)
+├── catalog-service/
+│   ├── catalogo/
+│   │   ├── data/
+│   │   │   └── semilla.json
+│   │   ├── management/
+│   │   │   ├── commands/
+│   │   │   │   ├── __init__.py
+│   │   │   │   └── seed_catalogo.py
+│   │   │   └── __init__.py
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── __init__.py
+│   │   ├── apps.py
+│   │   ├── auth.py
+│   │   ├── models.py
+│   │   └── views.py
+│   ├── config/
+│   │   ├── __init__.py
+│   │   ├── settings.py
+│   │   ├── urls.py
+│   │   └── wsgi.py
+│   ├── core/
+│   │   ├── __init__.py
+│   │   ├── logging.py
+│   │   ├── middleware.py
+│   │   └── views.py
+│   ├── utils/
+│   │   ├── __init__.py
+│   │   └── client.py
+│   ├── .dockerignore
+│   ├── Dockerfile
+│   ├── gunicorn.conf.py
+│   ├── manage.py
+│   └── requirements.txt
+├── k8s/
+│   ├── 00-namespace.yaml
+│   ├── 01-configmaps.yaml
+│   ├── 02-postgres-externo.yaml
+│   ├── 10-auth-service.yaml
+│   ├── 11-catalog-service.yaml
+│   ├── 12-web.yaml
+│   ├── 20-jobs-migraciones.yaml
+│   ├── 30-ingress.yaml
+│   ├── 40-networkpolicies.yaml
+│   ├── kustomization.yaml
+│   └── secrets.example.yaml
+├── scripts/
+│   ├── capturas/  (0 archivos *.png)
+│   ├── imagenes/
+│   │   ├── buscar_candidatas.py
+│   │   ├── consultas.json
+│   │   ├── descargar_seleccion.py
+│   │   └── seleccion.json
+│   ├── cliente_demo.py
+│   ├── crear_bases.sh
+│   ├── generar_env.py
+│   ├── k8s-crear-secrets.sh
+│   └── prueba_carga.py
+├── web/
+│   ├── nginx/
+│   │   ├── default.conf.template
+│   │   └── seguridad.conf
+│   ├── public/
+│   │   ├── img/
+│   │   │   ├── productos/  (40 archivos *.webp)
+│   │   │   ├── CREDITOS.md
+│   │   │   ├── fallback-producto.svg
+│   │   │   └── hero-mercado.webp
+│   │   └── favicon.svg
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Carrito.jsx
+│   │   │   ├── Iconos.jsx
+│   │   │   ├── Modales.jsx
+│   │   │   └── Producto.jsx
+│   │   ├── App.jsx
+│   │   ├── api.js
+│   │   ├── main.jsx
+│   │   ├── paginas.jsx
+│   │   ├── store.jsx
+│   │   └── styles.css
+│   ├── .dockerignore
+│   ├── .env.development
+│   ├── Dockerfile
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vite.config.js
+├── .env.example
+├── .gitignore
+├── README.md
+└── docker-compose.yml
+
+$ git check-ignore -v .env web/node_modules web/dist | sed 's/\t/  ->  /'
+.gitignore:2:.env  ->  .env
+.gitignore:20:node_modules/  ->  web/node_modules
+.gitignore:21:web/dist/  ->  web/dist
+
