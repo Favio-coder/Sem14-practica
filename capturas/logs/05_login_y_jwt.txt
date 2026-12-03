@@ -1,0 +1,29 @@
+$ curl -X POST http://192.168.49.2/api/auth/login/ -H 'Content-Type: application/json' -d '{"email":"ana.qu***@ejemplo.com","password":"********"}'
+HTTP 200   X-Request-ID: captura-05-login-jwt
+{
+  "token": "eyJhbGciOiJSUzI1…[680 caracteres ocultos]…YOSpQA",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "usuario": {
+    "id": 6,
+    "email": "ana.qu***@ejemplo.com",
+    "nombre": "Ana Quispe",
+    "fecha_registro": "2026-12-03T15:49:32.537116+00:00"
+  }
+}
+
+# Cabecera del JWT (decodificada):
+{"alg": "RS256", "kid": "tienda-key-1", "typ": "JWT"}
+# Claims del JWT (decodificados, email enmascarado):
+{
+  "iss": "tienda-auth",
+  "aud": "tienda-api",
+  "sub": "6",
+  "email": "ana.qu***@ejemplo.com",
+  "name": "Ana Quispe",
+  "scope": "cliente",
+  "iat": 1796312974,
+  "nbf": 1796312974,
+  "exp": 1796316574,
+  "jti": "9cf5791a13424ade88da8d0e4d518ff3"
+}

@@ -1,0 +1,30 @@
+# Un único punto de entrada: http://<minikube ip>/
+#   /api/auth/*    -> auth-service:8000
+#   /api/catalog/* -> catalog-service:8000
+#   /*             -> web:80 (React servido por nginx)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tienda
+  namespace: tienda
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "3"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "15"
+    nginx.ingress.kubernetes.io/proxy-body-size: "64k"
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api/auth
+            pathType: Prefix
+            backend:
+              service: {name: auth-service, port: {number: 8000}}
+          - path: /api/catalog
+            pathType: Prefix
+            backend:
+              service: {name: catalog-service, port: {number: 8000}}
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: web, port: {number: 80}}

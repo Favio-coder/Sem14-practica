@@ -1,0 +1,28 @@
+# Resiliencia: auth-service caído -> reintentos con backoff, timeout y 503; recuperación
+# Ejecutado: 2026-12-03 10:47:50 en /home/favio-coder/universidad/sem14
+
+$ python3 scripts/capturas/prueba_resiliencia.py http://192.168.49.2 falla-104750-ba148d
+1) Cliente registrado (HTTP 201); token obtenido (no se muestra).
+2) deployment.apps/auth-service scaled
+   pods de auth-service: ninguno
+3) GET /api/catalog/health/ -> HTTP 200 status=degraded auth_service=error
+4) GET /api/catalog/productos/?q=leche -> HTTP 200 (2 resultados): el catálogo público sigue disponible
+5) GET /api/catalog/pedidos/ con JWT -> HTTP 200: el token se valida con la JWKS cacheada
+6) POST /api/catalog/pedidos/ (X-Request-ID=falla-104750-ba148d) -> HTTP 503 en 5.82s Retry-After=5 codigo=auth_no_disponible
+7) deployment.apps/auth-service scaled
+   Waiting for deployment "auth-service" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "auth-service" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "auth-service" rollout to finish: 1 of 2 updated replicas are available...
+deployment "auth-service" successfully rolled out
+8) Reintento del pedido con auth-service disponible -> HTTP 201 pedido=PD-20261203-ADF712
+
+$ kubectl -n tienda logs -l app=catalog-service --prefix --tail=400 | grep falla-104750-ba148d | cut -c1-260
+[pod/catalog-service-54476d956-2p65q/catalog] 2026-12-03 10:48:03,893 WARNING service=catalog-service request_id=falla-104750-ba148d logger=urllib3.connectionpool Retrying (Retry(total=2, connect=2, read=1, redirect=None, status=3)) after connection broken by 
+[pod/catalog-service-54476d956-2p65q/catalog] 2026-12-03 10:48:05,496 WARNING service=catalog-service request_id=falla-104750-ba148d logger=urllib3.connectionpool Retrying (Retry(total=1, connect=1, read=1, redirect=None, status=3)) after connection broken by 
+[pod/catalog-service-54476d956-2p65q/catalog] 2026-12-03 10:48:07,700 WARNING service=catalog-service request_id=falla-104750-ba148d logger=urllib3.connectionpool Retrying (Retry(total=0, connect=0, read=1, redirect=None, status=3)) after connection broken by 
+[pod/catalog-service-54476d956-2p65q/catalog] 2026-12-03 10:48:08,704 ERROR service=catalog-service request_id=falla-104750-ba148d logger=auth_client llamada a auth-service FALLÓ endpoint=/api/auth/me/ error=ConnectTimeout duration_ms=5815 circuito=closed
+[pod/catalog-service-54476d956-2p65q/catalog] 2026-12-03 10:48:08,704 INFO service=catalog-service request_id=falla-104750-ba148d logger=http method=POST path=/api/catalog/pedidos/ status=503 duration_ms=5817.0
+[pod/catalog-service-54476d956-2p65q/catalog] 2026-12-03 10:48:15,797 INFO service=catalog-service request_id=falla-104750-ba148d-recuperado logger=auth_client llamada a auth-service endpoint=/api/auth/me/ status=200 intentos=1 duration_ms=64
+[pod/catalog-service-54476d956-2p65q/catalog] 2026-12-03 10:48:15,823 INFO service=catalog-service request_id=falla-104750-ba148d-recuperado logger=catalogo pedido demo creado numero=PD-20261203-ADF712 cliente_id=4 items=1 total=4.50
+[pod/catalog-service-54476d956-2p65q/catalog] 2026-12-03 10:48:15,825 INFO service=catalog-service request_id=falla-104750-ba148d-recuperado logger=http method=POST path=/api/catalog/pedidos/ status=201 duration_ms=92.0
+

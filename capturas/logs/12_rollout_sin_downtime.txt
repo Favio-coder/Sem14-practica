@@ -1,0 +1,28 @@
+# Rolling update 1.0.0 -> 1.0.1 bajo carga (maxSurge=1, maxUnavailable=0)
+# Ejecutado: 2026-12-03 10:45:02 en /home/favio-coder/universidad/sem14
+
+$ kubectl -n tienda get deploy -o custom-columns=DEPLOY:.metadata.name,IMAGEN:.spec.template.spec.containers[0].image,READY:.status.readyReplicas
+DEPLOY            IMAGEN                         READY
+auth-service      tienda/auth-service:1.0.0      2
+catalog-service   tienda/catalog-service:1.0.0   2
+web               tienda/web:1.0.0               2
+
+$ python3 scripts/prueba_carga.py http://192.168.49.2 75 5 & sleep 2; kubectl apply -k k8s/ | grep -E 'configured|created'; kubectl -n tienda wait --for=condition=complete job/catalog-migrate-1-0-1 --timeout=120s; kubectl -n tienda rollout status deployment/catalog-service --timeout=180s; kubectl -n tienda rollout status deployment/web --timeout=180s; wait
+Carga: 5.0 req/s durante 75s contra http://192.168.49.2
+deployment.apps/catalog-service configured
+deployment.apps/web configured
+poddisruptionbudget.policy/auth-service configured
+poddisruptionbudget.policy/catalog-service configured
+poddisruptionbudget.policy/web configured
+job.batch/catalog-migrate-1-0-1 created
+job.batch/catalog-migrate-1-0-1 condition met
+deployment "catalog-service" successfully rolled out
+deployment "web" successfully rolled out
+Resultado: 374 peticiones | 200 OK: 374 | fallos: 0 | códigos: {200: 374} | p95: 9 ms
+
+$ kubectl -n tienda get deploy -o custom-columns=DEPLOY:.metadata.name,IMAGEN:.spec.template.spec.containers[0].image,READY:.status.readyReplicas
+DEPLOY            IMAGEN                         READY
+auth-service      tienda/auth-service:1.0.0      2
+catalog-service   tienda/catalog-service:1.0.1   2
+web               tienda/web:1.0.1               2
+

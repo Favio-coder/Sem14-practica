@@ -1,0 +1,63 @@
+# Database-per-service en el PostgreSQL existente + NetworkPolicies
+# Ejecutado: 2026-12-03 10:50:11 en /home/favio-coder/universidad/sem14
+
+$ docker ps --filter name=product_service-db-1 --format 'Contenedor {{.Names}}  imagen={{.Image}}  estado={{.Status}}'
+Contenedor product_service-db-1  imagen=postgres:17  estado=Up 54 minutes (healthy)
+
+$ docker exec product_service-db-1 psql -U products_app -d postgres -c "select d.datname as base, r.rolname as dueno, has_database_privilege('tienda_catalogo_app', d.datname, 'CONNECT') as catalog_puede_conectar, has_database_privilege('tienda_auth_app', d.datname, 'CONNECT') as auth_puede_conectar from pg_database d join pg_roles r on r.oid=d.datdba where not d.datistemplate order by 1;"
+      base       |        dueno        | catalog_puede_conectar | auth_puede_conectar 
+-----------------+---------------------+------------------------+---------------------
+ postgres        | products_app        | t                      | t
+ products        | products_app        | t                      | t
+ tienda_auth     | tienda_auth_app     | f                      | t
+ tienda_catalogo | tienda_catalogo_app | t                      | f
+(4 rows)
+
+$ docker exec product_service-db-1 psql -U products_app -d postgres -c "select datname, usename, application_name, client_addr, count(*) as conexiones from pg_stat_activity where datname like 'tienda_%' group by 1,2,3,4 order by 1;"
+     datname     |       usename       | application_name | client_addr | conexiones 
+-----------------+---------------------+------------------+-------------+------------
+ tienda_auth     | tienda_auth_app     | auth-service     | 172.25.0.4  |          4
+ tienda_catalogo | tienda_catalogo_app | catalog-service  | 172.25.0.4  |          6
+(2 rows)
+
+$ docker exec product_service-db-1 psql -U products_app -d tienda_catalogo -c '\dt' && docker exec product_service-db-1 psql -U products_app -d tienda_auth -c '\dt'
+                     List of relations
+ Schema |        Name         | Type  |        Owner        
+--------+---------------------+-------+---------------------
+ public | catalogo_categoria  | table | tienda_catalogo_app
+ public | catalogo_pedido     | table | tienda_catalogo_app
+ public | catalogo_pedidoitem | table | tienda_catalogo_app
+ public | catalogo_producto   | table | tienda_catalogo_app
+ public | django_migrations   | table | tienda_catalogo_app
+(5 rows)
+
+                          List of relations
+ Schema |               Name               | Type  |      Owner      
+--------+----------------------------------+-------+-----------------
+ public | auth_group                       | table | tienda_auth_app
+ public | auth_group_permissions           | table | tienda_auth_app
+ public | auth_permission                  | table | tienda_auth_app
+ public | cuentas_usuario                  | table | tienda_auth_app
+ public | cuentas_usuario_groups           | table | tienda_auth_app
+ public | cuentas_usuario_user_permissions | table | tienda_auth_app
+ public | django_content_type              | table | tienda_auth_app
+ public | django_migrations                | table | tienda_auth_app
+(8 rows)
+
+$ kubectl -n tienda exec deploy/catalog-service -- python -c "import os,psycopg
+try:
+    psycopg.connect(host=os.environ['DB_HOST'], dbname='tienda_auth', user=os.environ['DB_USER'], password=os.environ['DB_PASSWORD'], connect_timeout=3); print('CONECTADO')
+except Exception as e: print('catalog -> tienda_auth RECHAZADO:', str(e).strip().splitlines()[-1])"
+catalog -> tienda_auth RECHAZADO: DETAIL:  User does not have CONNECT privilege.
+
+$ kubectl -n tienda run np-sin-permiso --rm -i --restart=Never --image=busybox:1.36 --labels=app=np-test -- sh -c 'wget -q -T 3 -O /dev/null http://auth-service:8000/health/live/ && echo "pod app=np-test -> auth-service: ALCANZADO" || echo "pod app=np-test -> auth-service: BLOQUEADO por NetworkPolicy"' 2>&1 | grep -v deleted
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+wget: download timed out
+pod app=np-test -> auth-service: BLOQUEADO por NetworkPolicy
+
+$ kubectl -n tienda run np-con-permiso --rm -i --restart=Never --image=busybox:1.36 --labels=app=web -- sh -c 'wget -q -T 3 -O /dev/null http://auth-service:8000/health/live/ && echo "pod app=web -> auth-service: ALCANZADO (permitido)" || echo "pod app=web -> auth-service: BLOQUEADO"' 2>&1 | grep -v deleted
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+pod app=web -> auth-service: ALCANZADO (permitido)
+

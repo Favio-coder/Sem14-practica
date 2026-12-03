@@ -1,0 +1,26 @@
+# Ingress de la tienda (addon ingress-nginx de Minikube)
+# Ejecutado: 2026-12-03 10:49:08 en /home/favio-coder/universidad/sem14
+
+$ kubectl -n tienda get ingress tienda -o wide
+NAME     CLASS   HOSTS   ADDRESS        PORTS   AGE
+tienda   nginx   *       192.168.49.2   80      7m36s
+
+$ kubectl -n tienda describe ingress tienda | sed -n '/Rules/,/Annotations/p'
+Rules:
+  Host        Path  Backends
+  ----        ----  --------
+  *           
+              /api/auth      auth-service:8000 (10.244.0.23:8000,10.244.0.22:8000)
+              /api/catalog   catalog-service:8000 (10.244.0.17:8000,10.244.0.20:8000,10.244.0.21:8000)
+              /              web:80 (10.244.0.18:8080,10.244.0.19:8080)
+Annotations:  nginx.ingress.kubernetes.io/proxy-body-size: 64k
+
+$ curl -s -o /dev/null -w 'GET http://192.168.49.2/  -> HTTP %{http_code}  (%{content_type})\n' http://192.168.49.2/
+GET http://192.168.49.2/  -> HTTP 200  (text/html)
+
+$ curl -s -o /dev/null -w 'GET http://192.168.49.2/api/catalog/categorias/  -> HTTP %{http_code}\n' http://192.168.49.2/api/catalog/categorias/
+GET http://192.168.49.2/api/catalog/categorias/  -> HTTP 200
+
+$ curl -s -o /dev/null -w 'GET http://192.168.49.2/api/auth/jwks/  -> HTTP %{http_code}\n' http://192.168.49.2/api/auth/jwks/
+GET http://192.168.49.2/api/auth/jwks/  -> HTTP 200
+

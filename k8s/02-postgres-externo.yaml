@@ -1,0 +1,34 @@
+# PostgreSQL EXISTENTE (contenedor docker product_service-db-1, fuera del clúster).
+# Service sin selector + EndpointSlice manual: los pods usan un nombre DNS estable
+# (postgres-externo.tienda.svc.cluster.local) en vez de una IP fija en la configuración.
+# Requiere que el nodo minikube esté conectado a la red docker product_service_backend
+# (ver README, sección "Red hacia PostgreSQL" y cómo revertirlo).
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-externo
+  namespace: tienda
+spec:
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+      protocol: TCP
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: postgres-externo-1
+  namespace: tienda
+  labels:
+    kubernetes.io/service-name: postgres-externo
+    endpointslice.kubernetes.io/managed-by: tienda-manual
+addressType: IPv4
+ports:
+  - name: postgres
+    port: 5432
+    protocol: TCP
+endpoints:
+  - addresses: ["172.25.0.2"]
+    conditions:
+      ready: true

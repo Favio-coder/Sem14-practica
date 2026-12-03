@@ -11,7 +11,7 @@ RUN python -m venv /opt/venv \
 
 # ---------- Etapa 2: runtime mínimo, sin herramientas de build, usuario no root ----------
 FROM python:3.12-slim AS runtime
-LABEL org.opencontainers.image.title="catalog-service" org.opencontainers.image.version="1.0.0"
+LABEL org.opencontainers.image.title="catalog-service" org.opencontainers.image.version="1.0.1"
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

@@ -40,7 +40,7 @@ services:
   catalog-service:
     <<: *django-common
     build: ./catalog-service
-    image: tienda/catalog-service:1.0.0
+    image: tienda/catalog-service:1.0.1
     ports: ["127.0.0.1:8002:8000"]
     environment:
       DB_HOST: ${DB_HOST}
@@ -60,10 +60,10 @@ services:
 
   web:
     build: ./web
-    image: tienda/web:1.0.0
+    image: tienda/web:1.0.1
     restart: unless-stopped
     read_only: true
-    tmpfs: ["/tmp", "/etc/nginx/conf.d"]
+    tmpfs: ["/tmp", "/etc/nginx/conf.d:uid=101,gid=101,mode=0755"]
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
     ports: ["127.0.0.1:8088:8080"]

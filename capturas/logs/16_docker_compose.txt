@@ -1,0 +1,46 @@
+# Docker Compose (desarrollo): mismo código e imágenes, PostgreSQL existente vía red externa
+# Ejecutado: 2026-12-03 10:50:36 en /home/favio-coder/universidad/sem14
+
+$ docker compose up -d --wait 2>&1 | grep -vE 'Waiting|Creat' | tail -6
+ Container tienda-abarrotes-catalog-service-1 Started 
+ Container tienda-abarrotes-web-1 Starting 
+ Container tienda-abarrotes-web-1 Started 
+ Container tienda-abarrotes-auth-service-1 Healthy 
+ Container tienda-abarrotes-catalog-service-1 Healthy 
+ Container tienda-abarrotes-web-1 Healthy 
+
+$ docker compose ps --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAME                                 IMAGE                          STATUS                    PORTS
+tienda-abarrotes-auth-service-1      tienda/auth-service:1.0.0      Up 21 seconds (healthy)   127.0.0.1:8001->8000/tcp
+tienda-abarrotes-catalog-service-1   tienda/catalog-service:1.0.1   Up 16 seconds (healthy)   127.0.0.1:8002->8000/tcp
+tienda-abarrotes-web-1               tienda/web:1.0.1               Up 15 seconds (healthy)   127.0.0.1:8088->8080/tcp
+
+$ python3 scripts/cliente_demo.py http://localhost:8088
+== Validando tienda en http://localhost:8088 ==
+
+PASS  Registro de cliente (201) — email=demo.29***
+PASS  Login emite JWT (200) — token=eyJhbGciOiJS…xQn7gw (699 caracteres) tipo=Bearer expira_en=3600s
+PASS  auth /me con JWT (200)
+PASS  Catálogo: categorías públicas (200) — 7 categorías
+PASS  Catálogo: búsqueda 'arroz' (200) — Arroz extra S/24.90 stock=48
+PASS  Ruta protegida SIN token -> 401 — codigo=token_ausente
+PASS  Ruta protegida con token ALTERADO -> 401 — codigo=token_invalido
+PASS  Ruta protegida CON token válido -> 200
+PASS  Pedido demo (201) — catalog llama a auth /me — numero=PD-20261203-0E4BA3 X-Request-ID=34651719820e333cecf79c8f54aba6c3
+   ↳ Busca este X-Request-ID en los logs de AMBOS servicios: 34651719820e333cecf79c8f54aba6c3
+PASS  Rate limit de login -> 429 — tras 6 intentos, Retry-After=60s
+PASS  Health del catálogo (200 healthy/degraded; 503 se reintenta) — status=healthy auth=ok
+
+== 11/11 validaciones OK ==
+
+$ docker inspect tienda-abarrotes-web-1 tienda-abarrotes-auth-service-1 --format '{{.Name}}: user={{.Config.User}} read_only={{.HostConfig.ReadonlyRootfs}} cap_drop={{.HostConfig.CapDrop}}'
+/tienda-abarrotes-web-1: user=101 read_only=true cap_drop=[ALL]
+/tienda-abarrotes-auth-service-1: user=10001:10001 read_only=true cap_drop=[ALL]
+
+$ docker compose down 2>&1 | tail -2; docker ps --format '{{.Names}}: {{.Status}}'
+ Network tienda-abarrotes-net Removing 
+ Network tienda-abarrotes-net Removed 
+minikube: Up 45 minutes
+pgadmin: Up 55 minutes
+product_service-db-1: Up 55 minutes (healthy)
+

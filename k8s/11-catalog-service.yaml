@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-service
+  namespace: tienda
+  labels: {app: catalog-service, app.kubernetes.io/part-of: tienda, app.kubernetes.io/version: "1.0.1"}
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: {app: catalog-service}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}   # rollout sin downtime
+  template:
+    metadata:
+      labels: {app: catalog-service, app.kubernetes.io/part-of: tienda, app.kubernetes.io/version: "1.0.1"}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: /metrics/
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: catalog
+          image: tienda/catalog-service:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8000}
+          envFrom:
+            - configMapRef: {name: catalog-config}
+            - secretRef: {name: catalog-secret}
+          # startupProbe: da margen al arranque sin retrasar las otras sondas
+          startupProbe:
+            httpGet: {path: /health/live/, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          # readiness: BD + migraciones + clave pública JWT disponible (dependencia auth-service). Si falla, el pod sale del Service (no recibe tráfico).
+          readinessProbe:
+            httpGet: {path: /health/ready/, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          # liveness: solo el proceso (sin dependencias) para no reiniciar en cascada si cae la BD.
+          livenessProbe:
+            httpGet: {path: /health/live/, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec: {command: ["sleep", "5"]}   # deja que el Service deje de enrutar antes del SIGTERM
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {medium: Memory, sizeLimit: 16Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-service
+  namespace: tienda
+  labels: {app: catalog-service, app.kubernetes.io/part-of: tienda}
+spec:
+  type: ClusterIP
+  selector: {app: catalog-service}
+  ports:
+    - {name: http, port: 8000, targetPort: http}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: catalog-service
+  namespace: tienda
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: catalog-service}

@@ -1,0 +1,30 @@
+# Escalado horizontal: kubectl scale deployment/catalog-service --replicas=3
+# Ejecutado: 2026-12-03 10:46:48 en /home/favio-coder/universidad/sem14
+
+$ kubectl -n tienda get deploy catalog-service
+NAME              READY   UP-TO-DATE   AVAILABLE   AGE
+catalog-service   2/2     2            2           5m16s
+
+$ kubectl -n tienda scale deployment/catalog-service --replicas=3
+deployment.apps/catalog-service scaled
+
+$ kubectl -n tienda rollout status deployment/catalog-service --timeout=120s
+Waiting for deployment "catalog-service" rollout to finish: 2 of 3 updated replicas are available...
+deployment "catalog-service" successfully rolled out
+
+$ kubectl -n tienda get deploy catalog-service && kubectl -n tienda get pods -l app=catalog-service -o wide
+NAME              READY   UP-TO-DATE   AVAILABLE   AGE
+catalog-service   3/3     3            3           5m22s
+NAME                              READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+catalog-service-54476d956-2p65q   1/1     Running   0          5s     10.244.0.21   minikube   <none>           <none>
+catalog-service-54476d956-4qqvl   1/1     Running   0          109s   10.244.0.17   minikube   <none>           <none>
+catalog-service-54476d956-82mtq   1/1     Running   0          104s   10.244.0.20   minikube   <none>           <none>
+
+$ kubectl -n tienda get endpointslices -l kubernetes.io/service-name=catalog-service
+NAME                    ADDRESSTYPE   PORTS   ENDPOINTS                             AGE
+catalog-service-g866z   IPv4          8000    10.244.0.17,10.244.0.20,10.244.0.21   5m22s
+
+$ python3 scripts/prueba_carga.py http://192.168.49.2 15 4
+Carga: 4.0 req/s durante 15s contra http://192.168.49.2
+Resultado: 60 peticiones | 200 OK: 60 | fallos: 0 | códigos: {200: 60} | p95: 10 ms
+

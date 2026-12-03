@@ -1,0 +1,49 @@
+# Health checks, probes y métricas Prometheus
+# Ejecutado: 2026-12-03 10:46:45 en /home/favio-coder/universidad/sem14
+
+$ curl -s http://192.168.49.2/api/catalog/health/ | python3 -m json.tool
+{
+    "status": "healthy",
+    "service": "catalog-service",
+    "checks": {
+        "database": {
+            "status": "ok",
+            "latency_ms": 0.6
+        },
+        "migrations": {
+            "status": "ok"
+        },
+        "auth_service": {
+            "status": "ok",
+            "http_status": 200,
+            "latency_ms": 5.6,
+            "jwks_cacheado": true
+        }
+    }
+}
+
+$ curl -s -w '  HTTP %{http_code}\n' http://192.168.49.2/api/auth/health/
+{"status": "healthy", "service": "auth-service", "checks": {"database": {"status": "ok", "latency_ms": 0.8}, "migrations": {"status": "ok"}, "jwt_signing_key": {"status": "ok"}}}  HTTP 200
+
+$ kubectl -n tienda exec deploy/catalog-service -- python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8000/health/ready/').read().decode())"
+{"status": "ready", "checks": {"database": {"status": "ok", "latency_ms": 1.1}, "migrations": {"status": "ok"}, "jwt_keys": {"status": "ok"}}}
+
+$ kubectl -n tienda get deploy catalog-service -o jsonpath='{range .spec.template.spec.containers[0]}startup:   {.startupProbe.httpGet.path} cada {.startupProbe.periodSeconds}s{"\n"}readiness: {.readinessProbe.httpGet.path} cada {.readinessProbe.periodSeconds}s, timeout {.readinessProbe.timeoutSeconds}s, umbral {.readinessProbe.failureThreshold}{"\n"}liveness:  {.livenessProbe.httpGet.path} cada {.livenessProbe.periodSeconds}s, timeout {.livenessProbe.timeoutSeconds}s, umbral {.livenessProbe.failureThreshold}{"\n"}{end}'
+startup:   /health/live/ cada 2s
+readiness: /health/ready/ cada 5s, timeout 3s, umbral 3
+liveness:  /health/live/ cada 10s, timeout 2s, umbral 3
+
+$ kubectl -n tienda exec deploy/catalog-service -- python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8000/metrics/').read().decode())" | grep -E '^(http_requests_total|catalog_auth_client_requests_total|catalog_pedidos_total|catalog_busquedas_total)' | head -14
+catalog_auth_client_requests_total{endpoint="/api/auth/jwks/",outcome="200"} 1.0
+http_requests_total{method="GET",route="/health/live/",status="200"} 12.0
+http_requests_total{method="GET",route="/health/ready/",status="200"} 21.0
+http_requests_total{method="GET",route="/api/catalog/productos/",status="200"} 53.0
+http_requests_total{method="GET",route="/api/catalog/categorias/",status="200"} 55.0
+catalog_busquedas_total 0.0
+
+$ kubectl -n tienda exec deploy/auth-service -- python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8000/metrics/').read().decode())" | grep -E '^(auth_logins_total|auth_registros_total|auth_token_validations_total)'
+auth_logins_total{result="ok"} 1.0
+auth_logins_total{result="fallido"} 5.0
+auth_logins_total{result="bloqueado"} 1.0
+auth_token_validations_total{result="ok"} 1.0
+

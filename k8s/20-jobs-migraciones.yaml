@@ -1,0 +1,72 @@
+# Migraciones independientes por servicio, ejecutadas UNA vez por versión (no en cada réplica,
+# para evitar migraciones concurrentes). Los pods no pasan readiness hasta que terminan.
+# Para re-ejecutar: kubectl -n tienda delete job <nombre> && kubectl apply -k k8s/
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: auth-migrate-1-0-0
+  namespace: tienda
+  labels: {app: auth-migrate, app.kubernetes.io/part-of: tienda}
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: {app: auth-migrate, app.kubernetes.io/part-of: tienda}
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: migrate
+          image: tienda/auth-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "manage.py", "migrate", "--noinput"]
+          envFrom:
+            - configMapRef: {name: auth-config}
+            - secretRef: {name: auth-secret}
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: catalog-migrate-1-0-1
+  namespace: tienda
+  labels: {app: catalog-migrate, app.kubernetes.io/part-of: tienda}
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: {app: catalog-migrate, app.kubernetes.io/part-of: tienda}
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: migrate
+          image: tienda/catalog-service:1.0.1
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_catalogo"]
+          envFrom:
+            - configMapRef: {name: catalog-config}
+            - secretRef: {name: catalog-secret}
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}

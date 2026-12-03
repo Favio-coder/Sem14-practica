@@ -52,7 +52,7 @@ def _int_param(request, name, default, lo, hi):
 
 @require_GET
 def categorias(request):
-    qs = Categoria.objects.annotate(n=Count("productos", filter=Q(productos__activo=True)))
+    qs = Categoria.objects.annotate(n=Count("productos", filter=Q(productos__activo=True))).order_by("orden", "nombre")
     return JsonResponse({"resultados": [c.to_dict(total_productos=c.n) for c in qs]})
 
 

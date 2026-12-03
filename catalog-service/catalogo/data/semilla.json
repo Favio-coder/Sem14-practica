@@ -36,7 +36,7 @@
     {"slug": "avena-en-hojuelas", "categoria": "menestras-granos", "nombre": "Avena en hojuelas", "presentacion": "Bolsa 900 g", "precio": "7.80", "precio_anterior": "8.90", "stock": 80, "descripcion": "Avena integral para un desayuno nutritivo y lleno de fibra."},
     {"slug": "garbanzos", "categoria": "menestras-granos", "nombre": "Garbanzos", "presentacion": "Bolsa 500 g", "precio": "5.40", "stock": 50, "descripcion": "Garbanzos grandes para guisos, hummus y ensaladas."},
 
-    {"slug": "leche-fresca", "categoria": "lacteos-huevos", "nombre": "Leche fresca entera", "presentacion": "Botella 1 L", "precio": "4.90", "stock": 95, "descripcion": "Leche fresca pasteurizada de vaca, rica en calcio."},
+    {"slug": "leche-fresca", "categoria": "lacteos-huevos", "nombre": "Leche fresca entera", "presentacion": "Botella 1 L", "precio": "4.90", "stock": 95, "destacado": true, "descripcion": "Leche fresca pasteurizada de vaca, rica en calcio."},
     {"slug": "huevos-pardos", "categoria": "lacteos-huevos", "nombre": "Huevos pardos", "presentacion": "Bandeja x15 unidades", "precio": "11.50", "stock": 70, "destacado": true, "descripcion": "Huevos frescos de granja, tamaño grande."},
     {"slug": "queso-fresco", "categoria": "lacteos-huevos", "nombre": "Queso fresco", "presentacion": "500 g", "precio": "13.90", "stock": 30, "descripcion": "Queso fresco de vaca, suave y ligeramente salado."},
     {"slug": "yogur-natural", "categoria": "lacteos-huevos", "nombre": "Yogur natural", "presentacion": "Botella 1 L", "precio": "7.50", "stock": 45, "descripcion": "Yogur natural sin azúcar añadida, cremoso y probiótico."},

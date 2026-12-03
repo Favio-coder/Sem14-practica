@@ -66,7 +66,7 @@ export function Buscador({ inicial = '', grande = false, autoFocus = false }) {
 
 export function Inicio({ onVer }) {
   const cats = useCarga(() => api.categorias(), [])
-  const destacados = useCarga(() => api.productos({ destacado: 1, por_pagina: 8 }), [])
+  const destacados = useCarga(() => api.productos({ destacado: 1, por_pagina: 10 }), [])
   const ofertas = useCarga(() => api.productos({ ofertas: 1, por_pagina: 4, orden: 'precio_asc' }), [])
 
   return (

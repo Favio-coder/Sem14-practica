@@ -1,0 +1,48 @@
+# Pods, Services, Deployments y Jobs Ready en el namespace tienda
+# Ejecutado: 2026-12-03 10:46:29 en /home/favio-coder/universidad/sem14
+
+$ kubectl -n tienda get deploy,pods -o wide
+NAME                              READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                         SELECTOR
+deployment.apps/auth-service      2/2     2            2           4m57s   auth         tienda/auth-service:1.0.0      app=auth-service
+deployment.apps/catalog-service   2/2     2            2           4m57s   catalog      tienda/catalog-service:1.0.1   app=catalog-service
+deployment.apps/web               2/2     2            2           4m57s   web          tienda/web:1.0.1               app=web
+
+NAME                                  READY   STATUS      RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+pod/auth-migrate-1-0-0-cr24g          0/1     Completed   0          4m57s   10.244.0.7    minikube   <none>           <none>
+pod/auth-service-6c6788fdbc-lwjj4     1/1     Running     0          4m57s   10.244.0.9    minikube   <none>           <none>
+pod/auth-service-6c6788fdbc-xnjlg     1/1     Running     0          4m57s   10.244.0.12   minikube   <none>           <none>
+pod/catalog-migrate-1-0-1-pgq5x       0/1     Completed   0          84s     10.244.0.16   minikube   <none>           <none>
+pod/catalog-service-54476d956-4qqvl   1/1     Running     0          84s     10.244.0.17   minikube   <none>           <none>
+pod/catalog-service-54476d956-82mtq   1/1     Running     0          79s     10.244.0.20   minikube   <none>           <none>
+pod/web-79b696787f-6wwt2              1/1     Running     0          84s     10.244.0.18   minikube   <none>           <none>
+pod/web-79b696787f-hfpzr              1/1     Running     0          83s     10.244.0.19   minikube   <none>           <none>
+
+$ kubectl -n tienda get svc,endpointslices
+NAME                       TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/auth-service       ClusterIP   10.110.0.13      <none>        8000/TCP   4m58s
+service/catalog-service    ClusterIP   10.111.187.171   <none>        8000/TCP   4m58s
+service/postgres-externo   ClusterIP   10.109.77.168    <none>        5432/TCP   4m58s
+service/web                ClusterIP   10.108.148.188   <none>        80/TCP     4m58s
+
+NAME                                                   ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+endpointslice.discovery.k8s.io/auth-service-rk2xw      IPv4          8000    10.244.0.9,10.244.0.12    4m58s
+endpointslice.discovery.k8s.io/catalog-service-g866z   IPv4          8000    10.244.0.17,10.244.0.20   4m58s
+endpointslice.discovery.k8s.io/postgres-externo-1      IPv4          5432    172.25.0.2                4m58s
+endpointslice.discovery.k8s.io/web-7xxhj               IPv4          8080    10.244.0.18,10.244.0.19   4m58s
+
+$ kubectl -n tienda get jobs,pdb,networkpolicy
+NAME                              STATUS     COMPLETIONS   DURATION   AGE
+job.batch/auth-migrate-1-0-0      Complete   1/1           10s        4m58s
+job.batch/catalog-migrate-1-0-1   Complete   1/1           12s        85s
+
+NAME                                         MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/auth-service      1               N/A               1                     4m58s
+poddisruptionbudget.policy/catalog-service   1               N/A               1                     4m58s
+poddisruptionbudget.policy/web               1               N/A               1                     4m58s
+
+NAME                                                                POD-SELECTOR          AGE
+networkpolicy.networking.k8s.io/auth-desde-ingress-catalogo-y-web   app=auth-service      4m58s
+networkpolicy.networking.k8s.io/catalog-desde-ingress-y-web         app=catalog-service   4m58s
+networkpolicy.networking.k8s.io/denegar-entrante-por-defecto        <none>                4m58s
+networkpolicy.networking.k8s.io/web-desde-ingress                   app=web               4m58s
+
