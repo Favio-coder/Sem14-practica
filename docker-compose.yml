@@ -1,0 +1,82 @@
+# Entorno de DESARROLLO local de la tienda.
+# - Nombre de proyecto propio ("tienda-abarrotes") para NO interferir con el proyecto
+#   "product_service" que creó el contenedor PostgreSQL existente.
+# - No define ningún servicio de PostgreSQL: usa el contenedor existente product_service-db-1
+#   a través de su red docker "product_service_backend" (declarada external: compose no la crea
+#   ni la borra).
+# - Uso:  docker compose up -d --build     |  docker compose down   (NUNCA --remove-orphans ni -v)
+name: tienda-abarrotes
+
+x-django-common: &django-common
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp"]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  networks: [tienda, postgres-existente]
+
+services:
+  auth-service:
+    <<: *django-common
+    build: ./auth-service
+    image: tienda/auth-service:1.0.0
+    ports: ["127.0.0.1:8001:8000"]
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${AUTH_DB_NAME}
+      DB_USER: ${AUTH_DB_USER}
+      DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      DJANGO_SECRET_KEY: ${AUTH_DJANGO_SECRET_KEY}
+      JWT_PRIVATE_KEY_B64: ${JWT_PRIVATE_KEY_B64}
+      JWT_KEY_ID: ${JWT_KEY_ID}
+      JWT_ISSUER: ${JWT_ISSUER}
+      JWT_AUDIENCE: ${JWT_AUDIENCE}
+      JWT_TTL_SECONDS: ${JWT_TTL_SECONDS}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    # En desarrollo se migra al arrancar (una sola réplica). En Kubernetes lo hace un Job.
+    command: ["sh", "-c", "python manage.py migrate --noinput && exec gunicorn -c gunicorn.conf.py config.wsgi:application"]
+
+  catalog-service:
+    <<: *django-common
+    build: ./catalog-service
+    image: tienda/catalog-service:1.0.0
+    ports: ["127.0.0.1:8002:8000"]
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${CATALOG_DB_NAME}
+      DB_USER: ${CATALOG_DB_USER}
+      DB_PASSWORD: ${CATALOG_DB_PASSWORD}
+      DJANGO_SECRET_KEY: ${CATALOG_DJANGO_SECRET_KEY}
+      AUTH_SERVICE_URL: http://auth-service:8000
+      JWT_ISSUER: ${JWT_ISSUER}
+      JWT_AUDIENCE: ${JWT_AUDIENCE}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_catalogo && exec gunicorn -c gunicorn.conf.py config.wsgi:application"]
+    depends_on:
+      auth-service:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    image: tienda/web:1.0.0
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp", "/etc/nginx/conf.d"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    ports: ["127.0.0.1:8088:8080"]
+    environment:
+      AUTH_UPSTREAM: http://auth-service:8000
+      CATALOG_UPSTREAM: http://catalog-service:8000
+      NGINX_RESOLVER: 127.0.0.11
+    networks: [tienda]
+    depends_on: [auth-service, catalog-service]
+
+networks:
+  tienda:
+    name: tienda-abarrotes-net
+  postgres-existente:
+    name: product_service_backend
+    external: true

@@ -1,0 +1,40 @@
+# Preflight 2026-12-03T10:14:05-05:00
+$ docker ps -a
+NAMES                  IMAGE                                 STATUS                    PORTS
+minikube               gcr.io/k8s-minikube/kicbase:v0.0.51   Up 8 minutes              127.0.0.1:32768->22/tcp, 127.0.0.1:32769->2376/tcp, 127.0.0.1:32770->5000/tcp, 127.0.0.1:32771->8443/tcp, 127.0.0.1:32772->32443/tcp
+pgadmin                dpage/pgadmin4:latest                 Up 18 minutes             443/tcp, 127.0.0.1:5050->80/tcp
+product_service-db-1   postgres:17                           Up 18 minutes (healthy)   5432/tcp
+postgis-db             postgis/postgis:17-3.5                Exited (0) 15 hours ago   
+
+$ docker network ls
+NETWORK ID     NAME                      DRIVER    SCOPE
+5aa7a7ce5e7f   bridge                    bridge    local
+f4503982d4cb   host                      host      local
+6b45a454916b   minikube                  bridge    local
+796069f41e39   none                      null      local
+96b5d62110cc   postgres-net              bridge    local
+f52fad0fec83   product_service_backend   bridge    local
+
+$ minikube status
+minikube
+type: Control Plane
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+
+
+$ kubectl get nodes -o wide
+NAME       STATUS   ROLES           AGE     VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION             CONTAINER-RUNTIME
+minikube   Ready    control-plane   7m42s   v1.37.0   192.168.49.2   <none>        Debian GNU/Linux 12 (bookworm)   7.0.0-44-generic (amd64)   containerd://2.3.4
+
+$ psql: bases existentes (solo lectura)
+postgres
+products
+template0
+template1
+
+$ redes de minikube (estado original)
+minikube=192.168.49.2 
+$ red product_service_backend
+subnet=172.25.0.0/16 internal=true

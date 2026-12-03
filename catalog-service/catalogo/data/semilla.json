@@ -1,0 +1,59 @@
+{
+  "categorias": [
+    {"slug": "frutas-verduras", "nombre": "Frutas y verduras", "descripcion": "Frescas, seleccionadas cada mañana en el mercado mayorista.", "icono": "hoja", "orden": 1},
+    {"slug": "abarrotes", "nombre": "Abarrotes y despensa", "descripcion": "Arroz, aceite, azúcar, fideos y todo lo básico de la cocina.", "icono": "despensa", "orden": 2},
+    {"slug": "menestras-granos", "nombre": "Menestras y granos", "descripcion": "Lentejas, frejoles, quinua y granos andinos.", "icono": "grano", "orden": 3},
+    {"slug": "lacteos-huevos", "nombre": "Lácteos y huevos", "descripcion": "Leche, quesos, yogures y huevos de granja.", "icono": "leche", "orden": 4},
+    {"slug": "panaderia", "nombre": "Panadería", "descripcion": "Pan del día horneado en la madrugada.", "icono": "pan", "orden": 5},
+    {"slug": "bebidas", "nombre": "Bebidas", "descripcion": "Café, té, agua y jugos para toda la familia.", "icono": "taza", "orden": 6},
+    {"slug": "snacks-dulces", "nombre": "Snacks y dulces", "descripcion": "Chocolates, galletas y frutos secos para el antojo.", "icono": "dulce", "orden": 7}
+  ],
+  "productos": [
+    {"slug": "platano-de-seda", "categoria": "frutas-verduras", "nombre": "Plátano de seda", "presentacion": "1 kg (aprox. 6 unidades)", "precio": "3.20", "stock": 120, "destacado": true, "descripcion": "Plátano dulce y suave, ideal para el desayuno, batidos y loncheras."},
+    {"slug": "palta-fuerte", "categoria": "frutas-verduras", "nombre": "Palta fuerte", "presentacion": "1 kg", "precio": "8.90", "precio_anterior": "10.50", "stock": 60, "destacado": true, "descripcion": "Palta cremosa en su punto. Perfecta para tus panes y ensaladas."},
+    {"slug": "tomate-italiano", "categoria": "frutas-verduras", "nombre": "Tomate italiano", "presentacion": "1 kg", "precio": "4.50", "stock": 80, "descripcion": "Tomate firme y jugoso para salsas, guisos y ensaladas."},
+    {"slug": "papa-amarilla", "categoria": "frutas-verduras", "nombre": "Papa amarilla", "presentacion": "1 kg", "precio": "4.20", "stock": 150, "descripcion": "Papa harinosa ideal para causa, puré y papa a la huancaína."},
+    {"slug": "limon", "categoria": "frutas-verduras", "nombre": "Limón sutil", "presentacion": "1 kg", "precio": "5.90", "stock": 70, "descripcion": "Limón ácido y aromático, el aliado infaltable del ceviche."},
+    {"slug": "mandarina", "categoria": "frutas-verduras", "nombre": "Mandarina", "presentacion": "1 kg", "precio": "4.80", "precio_anterior": "5.60", "stock": 90, "descripcion": "Mandarina dulce, fácil de pelar y llena de vitamina C."},
+    {"slug": "manzana-roja", "categoria": "frutas-verduras", "nombre": "Manzana roja", "presentacion": "1 kg", "precio": "6.50", "stock": 75, "descripcion": "Manzana crocante y dulce, perfecta para la lonchera."},
+    {"slug": "cebolla-roja", "categoria": "frutas-verduras", "nombre": "Cebolla roja", "presentacion": "1 kg", "precio": "3.60", "stock": 100, "descripcion": "Cebolla de sabor intenso para sarsas, aderezos y lomo saltado."},
+    {"slug": "zanahoria", "categoria": "frutas-verduras", "nombre": "Zanahoria", "presentacion": "1 kg", "precio": "2.90", "stock": 85, "descripcion": "Zanahoria fresca y crujiente para sopas, jugos y ensaladas."},
+    {"slug": "brocoli", "categoria": "frutas-verduras", "nombre": "Brócoli", "presentacion": "1 unidad (aprox. 500 g)", "precio": "3.80", "stock": 40, "descripcion": "Brócoli verde y compacto, ideal al vapor o salteado."},
+
+    {"slug": "arroz-extra", "categoria": "abarrotes", "nombre": "Arroz extra", "presentacion": "Bolsa 5 kg", "precio": "24.90", "precio_anterior": "27.50", "stock": 50, "destacado": true, "descripcion": "Arroz de grano largo que queda graneadito. Rinde para toda la semana."},
+    {"slug": "azucar-rubia", "categoria": "abarrotes", "nombre": "Azúcar rubia", "presentacion": "Bolsa 1 kg", "precio": "4.30", "stock": 110, "descripcion": "Azúcar rubia de caña para endulzar tus bebidas y postres."},
+    {"slug": "aceite-vegetal", "categoria": "abarrotes", "nombre": "Aceite vegetal", "presentacion": "Botella 1 L", "precio": "9.90", "stock": 65, "descripcion": "Aceite vegetal para freír y cocinar el día a día."},
+    {"slug": "fideos-spaghetti", "categoria": "abarrotes", "nombre": "Fideos spaghetti", "presentacion": "Paquete 500 g", "precio": "3.40", "stock": 140, "descripcion": "Spaghetti de sémola de trigo, listo en 10 minutos."},
+    {"slug": "harina-de-trigo", "categoria": "abarrotes", "nombre": "Harina de trigo", "presentacion": "Bolsa 1 kg", "precio": "4.90", "stock": 55, "descripcion": "Harina sin preparar para tortas, panes y frituras."},
+    {"slug": "sal-de-mesa", "categoria": "abarrotes", "nombre": "Sal de mesa yodada", "presentacion": "Bolsa 1 kg", "precio": "1.80", "stock": 130, "descripcion": "Sal fina yodada para el uso diario en la cocina."},
+    {"slug": "miel-de-abeja", "categoria": "abarrotes", "nombre": "Miel de abeja", "presentacion": "Frasco 500 g", "precio": "18.50", "stock": 25, "destacado": true, "descripcion": "Miel pura de abeja, natural y sin aditivos."},
+    {"slug": "conserva-de-atun", "categoria": "abarrotes", "nombre": "Filete de atún en aceite", "presentacion": "Lata 170 g", "precio": "6.20", "stock": 90, "descripcion": "Atún en filete, práctico para ensaladas y sándwiches."},
+
+    {"slug": "lentejas", "categoria": "menestras-granos", "nombre": "Lentejas", "presentacion": "Bolsa 500 g", "precio": "4.60", "stock": 70, "descripcion": "Lentejas seleccionadas, ricas en hierro y proteína."},
+    {"slug": "frejol-canario", "categoria": "menestras-granos", "nombre": "Frejol canario", "presentacion": "Bolsa 500 g", "precio": "6.90", "stock": 60, "descripcion": "Frejol canario cremoso para el clásico tacu tacu."},
+    {"slug": "quinua-blanca", "categoria": "menestras-granos", "nombre": "Quinua blanca", "presentacion": "Bolsa 1 kg", "precio": "12.90", "stock": 45, "destacado": true, "descripcion": "Quinua andina lavada, lista para cocinar. Superalimento peruano."},
+    {"slug": "maiz-morado", "categoria": "menestras-granos", "nombre": "Maíz morado", "presentacion": "Bolsa 1 kg", "precio": "5.50", "stock": 40, "descripcion": "Mazorcas de maíz morado para preparar chicha y mazamorra."},
+    {"slug": "avena-en-hojuelas", "categoria": "menestras-granos", "nombre": "Avena en hojuelas", "presentacion": "Bolsa 900 g", "precio": "7.80", "precio_anterior": "8.90", "stock": 80, "descripcion": "Avena integral para un desayuno nutritivo y lleno de fibra."},
+    {"slug": "garbanzos", "categoria": "menestras-granos", "nombre": "Garbanzos", "presentacion": "Bolsa 500 g", "precio": "5.40", "stock": 50, "descripcion": "Garbanzos grandes para guisos, hummus y ensaladas."},
+
+    {"slug": "leche-fresca", "categoria": "lacteos-huevos", "nombre": "Leche fresca entera", "presentacion": "Botella 1 L", "precio": "4.90", "stock": 95, "descripcion": "Leche fresca pasteurizada de vaca, rica en calcio."},
+    {"slug": "huevos-pardos", "categoria": "lacteos-huevos", "nombre": "Huevos pardos", "presentacion": "Bandeja x15 unidades", "precio": "11.50", "stock": 70, "destacado": true, "descripcion": "Huevos frescos de granja, tamaño grande."},
+    {"slug": "queso-fresco", "categoria": "lacteos-huevos", "nombre": "Queso fresco", "presentacion": "500 g", "precio": "13.90", "stock": 30, "descripcion": "Queso fresco de vaca, suave y ligeramente salado."},
+    {"slug": "yogur-natural", "categoria": "lacteos-huevos", "nombre": "Yogur natural", "presentacion": "Botella 1 L", "precio": "7.50", "stock": 45, "descripcion": "Yogur natural sin azúcar añadida, cremoso y probiótico."},
+    {"slug": "mantequilla", "categoria": "lacteos-huevos", "nombre": "Mantequilla con sal", "presentacion": "Barra 200 g", "precio": "8.90", "stock": 4, "descripcion": "Mantequilla de leche de vaca para tus tostadas y repostería."},
+
+    {"slug": "pan-frances", "categoria": "panaderia", "nombre": "Pan francés", "presentacion": "Bolsa x10 unidades", "precio": "3.00", "stock": 200, "destacado": true, "descripcion": "Pan crujiente por fuera y suave por dentro, recién horneado."},
+    {"slug": "pan-de-molde-integral", "categoria": "panaderia", "nombre": "Pan de molde integral", "presentacion": "Bolsa 600 g", "precio": "8.50", "stock": 35, "descripcion": "Pan de molde integral con fibra, ideal para sándwiches."},
+    {"slug": "croissant", "categoria": "panaderia", "nombre": "Croissants de mantequilla", "presentacion": "Bolsa x4 unidades", "precio": "9.90", "stock": 0, "descripcion": "Croissants hojaldrados horneados con mantequilla."},
+
+    {"slug": "cafe-molido", "categoria": "bebidas", "nombre": "Café molido", "presentacion": "Bolsa 250 g", "precio": "15.90", "precio_anterior": "17.90", "stock": 40, "destacado": true, "descripcion": "Café peruano de altura, tostado medio y molido para pasar."},
+    {"slug": "agua-mineral", "categoria": "bebidas", "nombre": "Agua mineral sin gas", "presentacion": "Botella 2.5 L", "precio": "3.50", "stock": 100, "descripcion": "Agua de mesa sin gas para mantener a la familia hidratada."},
+    {"slug": "jugo-de-naranja", "categoria": "bebidas", "nombre": "Jugo de naranja", "presentacion": "Botella 1 L", "precio": "7.90", "stock": 35, "descripcion": "Jugo de naranja exprimida, sin azúcar añadida."},
+    {"slug": "te-verde", "categoria": "bebidas", "nombre": "Té verde", "presentacion": "Caja x25 sobres", "precio": "5.20", "stock": 60, "descripcion": "Infusión de té verde suave, ideal después de las comidas."},
+
+    {"slug": "chocolate-bitter", "categoria": "snacks-dulces", "nombre": "Chocolate bitter 70%", "presentacion": "Tableta 100 g", "precio": "6.90", "stock": 55, "destacado": true, "descripcion": "Chocolate oscuro con cacao peruano al 70%."},
+    {"slug": "galletas-de-avena", "categoria": "snacks-dulces", "nombre": "Galletas de avena", "presentacion": "Paquete x6", "precio": "4.50", "stock": 80, "descripcion": "Galletas caseras de avena y pasas para la lonchera."},
+    {"slug": "mani-tostado", "categoria": "snacks-dulces", "nombre": "Maní tostado", "presentacion": "Bolsa 250 g", "precio": "5.80", "stock": 65, "descripcion": "Maní tostado y salado, el piqueo perfecto."},
+    {"slug": "pasas", "categoria": "snacks-dulces", "nombre": "Pasas negras", "presentacion": "Bolsa 250 g", "precio": "6.40", "stock": 50, "descripcion": "Pasas dulces para postres, panetones y loncheras."}
+  ]
+}

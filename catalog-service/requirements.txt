@@ -1,0 +1,9 @@
+Django==5.2.20
+psycopg[binary]==3.2.13
+PyJWT[crypto]==2.15.1
+cryptography==51.0.0
+requests==2.34.2
+urllib3==2.8.0
+django-cors-headers==4.9.0
+prometheus-client==0.26.0
+gunicorn==23.0.0
